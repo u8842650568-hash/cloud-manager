@@ -1,0 +1,96 @@
+server:
+  port: 8080
+  mode: release  # debug, release, test
+
+database:
+  driver: mysql
+  host: mysql
+  port: 3306
+  username: root
+  password: "CHANGE_ME"
+  database: cloud_manager
+  charset: utf8mb4
+  max_idle_conns: 10
+  max_open_conns: 100
+
+redis:
+  host: redis
+  port: 6379
+  password: "CHANGE_ME"
+  db: 0
+
+# Nomad Configuration
+nomad:
+  addr: http://172.17.0.1:4646
+  region: global
+  namespace: default
+  token: "CHANGE_ME"
+
+# Consul Configuration
+consul:
+  addr: 172.20.0.1:8500
+  token: ""
+  scheme: http
+
+# Prometheus Configuration
+prometheus:
+  addr: http://172.20.0.1:9090
+
+# libvirt Configuration
+libvirt:
+  connection: qemu:///system
+  virsh_path: /usr/bin/virsh
+  vnc_host: 172.17.0.1
+  node_name: nomad-203
+
+# VM Configuration
+vm:
+  default_bridge: virbr0
+  default_network_type: bridge
+  ip_range_start: 192.168.122.100
+  ip_range_end: 192.168.122.200
+  external_port_range: "10000-19999"
+  cooling_period_hours: 3
+
+# Background Tasks
+cron:
+  vm_cleanup: "*/1 * * * *"
+  alert_check: "*/1 * * * *"
+
+# JWT Configuration
+jwt:
+  secret: CHANGE_ME
+  expire_hours: 24h
+
+# WebSocket Configuration
+websocket:
+  read_timeout: 1800
+  write_timeout: 1800
+  ping_period: 30
+  pong_timeout: 60
+
+# Notification Configuration
+notification:
+  silence_minutes: 30
+  enable_recovery: true
+
+# Agent Configuration
+agent:
+  ca_cert: "/app/certs/ca.crt"
+  cert_file: "/app/certs/agent.crt"
+  key_file: "/app/certs/agent.key"
+  timeout: 30
+  sync_token: "CHANGE_ME"
+  nodes:
+    nomad-203: "https://10.200.88.203:9190"
+    nomad-204: "https://10.200.88.204:9190"
+    nomad-205: "https://10.200.88.205:9190"
+
+# Ceph RBD Configuration
+ceph:
+  mon_host: "10.200.88.223,10.200.88.224,10.200.88.225"
+  pool_name: "rbdpool"
+  user_id: "admin"
+  keyring: "/etc/ceph/ceph.client.admin.keyring"
+  secret_uuid: "CHANGE_ME"
+  base_image_dir: "base-images"

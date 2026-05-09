@@ -1,0 +1,96 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cloud-manager-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      # ⚠️ 必须通过 .env 或环境变量设置密码，切勿使用默认值
+      MYSQL_DATABASE: cloud_manager
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - cloud-manager-network
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: cloud-manager-redis
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - redis-data:/data
+    networks:
+      - cloud-manager-network
+    command: redis-server --requirepass "${REDIS_PASSWORD}"
+    # ⚠️ 必须通过 .env 或环境变量设置密码
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cloud-manager-backend
+    restart: unless-stopped
+    ports:
+      - "57001:8080"
+    environment:
+      TZ: Asia/Shanghai
+      CONFIG_PATH: /app/config/settings.yml
+    volumes:
+      - ./backend/config:/app/config
+      - /var/run/libvirt/libvirt-sock:/var/run/libvirt/libvirt-sock:rw
+      - /var/lib/libvirt:/var/lib/libvirt:rw
+      - /etc/libvirt:/etc/libvirt:ro
+      - ./certs:/app/certs:ro
+      - /etc/ceph:/etc/ceph:ro
+      - /opt/nomad/virt/images:/opt/nomad/virt/images:rw
+    privileged: true
+    networks:
+      - cloud-manager-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cloud-manager-frontend
+    restart: unless-stopped
+    ports:
+      - "57000:80"
+    networks:
+      - cloud-manager-network
+    depends_on:
+      - backend
+
+networks:
+  cloud-manager-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  redis-data:

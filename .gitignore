@@ -1,0 +1,76 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+cloud-agent
+cloud-agent-*
+cloud-agent-new
+agent/agent
+backend/cloud-manager
+
+# Test binary
+*.test
+*.out
+coverage.*
+
+# Dependencies
+vendor/
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+temp/
+
+# Build output
+dist/
+build/
+
+# Config with secrets
+*.local.yml
+backend/config/settings.yml
+
+# Temp files
+*.tmp
+*.temp
+*.bak
+cloud-manager/cloudManager.zip
+cloudManager.zip
+
+# Backup directories (generated during development)
+*.bak/
+cloud-manager/agent.bak/
+cloud-manager/backend.bak/
+cloud-manager/frontend.bak/
+cloud-manager/certs.bak/
+cloud-manager/deploy.bak/
+cloud-manager/docs.bak/
+cloud-manager/scripts.bak/
+
+# Certs (regenerated per deployment, contains private keys)
+certs/*.key
+certs/*.crt
+certs/*.srl
+deploy/certs/
+
+# Misc
+-

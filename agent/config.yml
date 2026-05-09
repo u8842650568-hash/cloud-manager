@@ -1,0 +1,16 @@
+# Cloud Agent Configuration
+
+# Node identification
+node_name: ""  # Auto-detected from hostname if empty
+
+# Agent server port
+port: 9090
+
+# Libvirt connection
+libvirt_uri: "qemu:///system"
+
+# TLS configuration
+tls:
+  ca_cert: "/app/certs/ca.crt"
+  cert_file: "/app/certs/agent.crt"
+  key_file: "/app/certs/agent.key"
